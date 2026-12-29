@@ -56,12 +56,12 @@ codex_resume last=true prompt="继续完成剩余部分"
 - 需要输出到文件（供后续读取/对比）时传 `outputFile=<路径>`，工具结果里会回显最终消息。
 - 会话默认持久化（`ephemeral=false`），所以 `codex_resume` 可用；不需要留痕时传 `ephemeral=true`。
 
-## 配置（cordis.yml / bundle patch）
+## 配置（profile cordis.yml / bundle patch）
 
 ```yaml
 - insert:
     - id: codex
-      name: './src/index.js'
+      name: 'dsh-codex'
       config:
         model: deepseek-v4-flash   # 空 = 用 ~/.codex/config.toml
         sandbox: read-only
