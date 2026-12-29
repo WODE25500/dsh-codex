@@ -13,7 +13,8 @@
     "README.en.md"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:pack": "node scripts/verify-pack.mjs"
   },
   "keywords": [
     "dsh",

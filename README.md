@@ -22,7 +22,7 @@
 
 ## 前置要求
 
-- DeepSeek Harness（dsh）已安装
+- DeepSeek Harness（dsh）0.1.x 或 0.2.x；插件兼容两代 `run()` / `execute()` shell API
 - Codex CLI：
 
 ```bash

@@ -27,7 +27,8 @@ provider is configured in `~/.codex/config.toml` (on this machine: DeepSeek —
 
 ## Prerequisites
 
-- DeepSeek Harness (dsh) installed
+- DeepSeek Harness (dsh) 0.1.x or 0.2.x; both the `run()` and `execute()` shell
+  APIs are supported
 - Codex CLI:
 
 ```bash

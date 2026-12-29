@@ -12,7 +12,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { runShell } from './shell.js'
+import { quoteShellArg as q, quoteShellExecutable, runShell } from './shell.js'
 
 export const name = 'codex'
 
@@ -63,13 +63,6 @@ export const Config = Schema.object({
 // Helpers
 // ---------------------------------------------------------------------------
 
-// Quote one argument for the shell (works for both PowerShell and bash):
-// single quotes are literal in both, embedded quotes are doubled.
-function q(value) {
-  if (value === undefined || value === null || value === '') return ''
-  return `'${String(value).replace(/'/g, "''")}'`
-}
-
 function pushOpt(parts, flag, value) {
   const v = q(value)
   if (v) parts.push(flag, v)
@@ -93,7 +86,7 @@ function pushCommonFlags(parts, config, a, { withSandbox = false } = {}) {
 
 // `codex exec` — one-shot task (richest flag set: cd, sandbox, images, add-dir).
 function buildExec(config, a) {
-  const parts = [config.codexPath || 'codex', 'exec']
+  const parts = [quoteShellExecutable(config.codexPath || 'codex'), 'exec']
   pushOpt(parts, '-C', a.cd ?? config.cd)
   pushOpt(parts, '-i', a.image)
   pushOpt(parts, '--add-dir', a.addDir)
@@ -107,7 +100,7 @@ function buildExec(config, a) {
 
 // `codex exec review` — review the current repo / a diff (no cd / sandbox flags).
 function buildReview(config, a) {
-  const parts = [config.codexPath || 'codex', 'exec', 'review']
+  const parts = [quoteShellExecutable(config.codexPath || 'codex'), 'exec', 'review']
   boolFlag(parts, '--uncommitted', a.uncommitted)
   pushOpt(parts, '--base', a.base)
   pushOpt(parts, '--commit', a.commit)
@@ -119,7 +112,7 @@ function buildReview(config, a) {
 
 // `codex exec resume` — continue a previous session (no cd / sandbox flags).
 function buildResume(config, a) {
-  const parts = [config.codexPath || 'codex', 'exec', 'resume']
+  const parts = [quoteShellExecutable(config.codexPath || 'codex'), 'exec', 'resume']
   if (a.last) parts.push('--last')
   boolFlag(parts, '--all', a.all)
   pushOpt(parts, '-i', a.image)
@@ -274,7 +267,7 @@ async function statusBody(config, shell, exec) {
   const codex = config.codexPath || 'codex'
   const lines = []
   try {
-    const v = await runShell(shell, { command: `${codex} --version`, timeoutMs: config.timeoutMs, signal: exec?.signal })
+    const v = await runShell(shell, { command: `${quoteShellExecutable(codex)} --version`, timeoutMs: config.timeoutMs, signal: exec?.signal })
     const version = String(v?.stdout ?? '').trim()
     lines.push(version ? `codex CLI: ${version}` : `codex CLI: exit=${v?.exitCode ?? '?'}`)
   } catch (err) {
